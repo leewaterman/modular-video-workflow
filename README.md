@@ -1,10 +1,22 @@
 # Modular Video Workflow
 
-**An AI-assisted workflow for vertical video.**
+**A vertical video editing project your coding agent runs.**
 
 Turn long recordings into short vertical videos with an editing assistant, ffmpeg, and HyperFrames. Review the rough cut, storyboard, edit, and sound before exporting.
 
 This is an editing workflow, not a one-command video generator. The browser review tools run locally and do not require an AI account. You can use Claude Code, Codex, or another assistant that can read project files and run local commands.
+
+## Quick start
+
+1. Clone the repository and open its folder in your terminal:
+
+   ```sh
+   git clone https://github.com/leewaterman/modular-video-workflow.git
+   cd modular-video-workflow
+   ```
+
+2. Run `claude` for Claude Code, `codex` for Codex, or launch another coding agent with file and shell access.
+3. With your recording in `raw/`, paste the [starter prompt](docs/usage.md#starter-prompt) into your agent.
 
 ## Try the review pages
 
@@ -25,7 +37,7 @@ Open [the local review page](http://127.0.0.1:4173/). The command creates a 20-s
 - **Storyboard:** inspect stills and timing, then approve the visual plan.
 - **Beat player:** jump to a beat, leave a note at an exact second, and approve the edit or sound preview.
 
-## Make your first Short
+## Full usage guide
 
 Start with the [usage guide](docs/usage.md) for setup, a starter prompt, and the six-step edit. [AGENTS.md](AGENTS.md) is the shared entry point for editing assistants; [CLAUDE.md](CLAUDE.md) is the Claude Code entry point.
 
