@@ -1,0 +1,18 @@
+{
+  "name": "claude-edit",
+  "version": "0.1.0",
+  "description": "Claude video editing workflow",
+  "scripts": {
+    "review": "node review/server.mjs",
+    "doctor": "hyperframes doctor"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "hyperframes": "^0.10.36",
+    "playwright": "^1.66.0"
+  },
+  "private": true
+}

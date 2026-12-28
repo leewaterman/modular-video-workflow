@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>Beat player</title><link rel=stylesheet href=/page/common.css>
+<style>#tl{position:relative;height:44px;margin:0 16px;background:#181818;border-radius:6px;cursor:pointer}.b{position:absolute;top:0;height:100%;box-sizing:border-box;border:1px solid #111;background:#3a3320;font-size:11px;overflow:hidden;padding:2px 4px;color:#f5c542}
+.b.on{background:#f5c542;color:#111}#ph{position:absolute;top:0;width:2px;height:100%;background:#fff}.n{position:absolute;bottom:0;width:2px;height:40%;background:#ff6b6b}
+li{margin:4px 0}input[type=text]{background:#222;color:#eee;border:1px solid #444;border-radius:6px;padding:6px;width:320px}</style>
+<header><b>Beat player</b><span class=dim id=status></span><button id=ok class=ok>Approve</button></header>
+<main><video id=v controls></video><div id=tl><div id=ph></div></div>
+<div class=bar><span id=now class=dim></span><input type=text id=txt placeholder="Note at this exact second"><button id=add>Add note at current second</button></div>
+<ul id=notes></ul></main>
+<script>
+const q=new URLSearchParams(location.search),file=q.get('video'),bf=q.get('beats');
+const v=document.getElementById('v'),tl=document.getElementById('tl');v.src='/media/'+file;let beats=[],notes=[],dur=0;
+const save=(x={})=>fetch('/api/state/beats',{method:'POST',body:JSON.stringify({file,notes,...x})});
+function render(){document.getElementById('now').textContent=v.currentTime.toFixed(2)+' s';
+ tl.querySelectorAll('.n').forEach(e=>e.remove());notes.forEach(n=>{const e=document.createElement('div');e.className='n';e.style.left=n.t/dur*100+'%';tl.append(e)});
+ document.getElementById('ph').style.left=v.currentTime/dur*100+'%';tl.querySelectorAll('.b').forEach((e,i)=>e.classList.toggle('on',v.currentTime>=beats[i].start&&v.currentTime<beats[i].end));
+ document.getElementById('notes').innerHTML=notes.map((n,i)=>`<li><a href="#" data-i="${i}" style="color:#f5c542">${n.t.toFixed(2)} s</a> ${n.text.replace(/</g,'&lt;')} <button data-d="${i}">x</button></li>`).join('')}
+v.onloadedmetadata=async()=>{dur=v.duration;beats=await (await fetch('/media/'+bf)).json();
+ beats.forEach(b=>{const e=document.createElement('div');e.className='b';e.style.left=b.start/dur*100+'%';e.style.width=(b.end-b.start)/dur*100+'%';e.textContent=b.id;e.title=b.words||'';tl.append(e)});
+ const old=await (await fetch('/api/state/beats')).json();if(old&&old.file==file)notes=old.notes;render()};
+v.ontimeupdate=render;tl.onclick=e=>{const r=tl.getBoundingClientRect();v.currentTime=(e.clientX-r.left)/r.width*dur};   // offsetX is relative to the clicked beat block, not the timeline
+document.getElementById('add').onclick=()=>{const t=document.getElementById('txt');if(!t.value)return;notes.push({t:+v.currentTime.toFixed(2),text:t.value});notes.sort((a,b)=>a.t-b.t);t.value='';save();render()};
+document.getElementById('notes').onclick=e=>{if(e.target.dataset.d){notes.splice(+e.target.dataset.d,1);save();render()}else if(e.target.dataset.i){e.preventDefault();v.currentTime=notes[+e.target.dataset.i].t}};
+document.getElementById('ok').onclick=async()=>{await save({approved:true,at:new Date().toISOString()});document.getElementById('status').textContent='Approved and saved to working/review/beats.json'};
+</script>

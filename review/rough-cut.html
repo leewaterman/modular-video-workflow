@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><title>Rough-cut player</title><link rel=stylesheet href=/page/common.css>
+<header><b>Rough cut</b><span class=dim id=status></span></header>
+<main><video id=v controls></video>
+<div class=bar><button id=play>Play/Pause (space)</button><button id=trimIn>Trim start here [</button><button id=trimOut>Trim end here ]</button>
+<button id=split>Split (s)</button><button id=del>Delete segment (x)</button><button id=undo>Undo (z)</button><button id=ok class=ok>Approve</button>
+<span id=info class=dim></span></div>
+<canvas id=c height=140></canvas><div class="bar dim">Click the waveform to seek. Gold = kept segments, grey = cut. The selected segment has a white outline.</div></main>
+<script>
+const q=new URLSearchParams(location.search),file=q.get('video')||'samples/sample.mp4';
+const v=document.getElementById('v'),c=document.getElementById('c'),g=c.getContext('2d');
+v.src='/media/'+file;let segs=[],sel=0,hist=[],pk=[],dur=0;
+const snap=()=>hist.push(JSON.stringify(segs));
+const save=(extra={})=>fetch('/api/state/rough-cut',{method:'POST',body:JSON.stringify({file,segments:segs,...extra})});
+function draw(){c.width=c.clientWidth;const W=c.width,H=c.height;g.clearRect(0,0,W,H);if(!dur)return;
+ segs.forEach((s,i)=>{g.fillStyle=i==sel?'#3a3320':'#222';g.fillRect(s[0]/dur*W,0,(s[1]-s[0])/dur*W,H)});
+ pk.forEach((p,i)=>{const x=i/pk.length*W,t=i/pk.length*dur,kept=segs.some(s=>t>=s[0]&&t<s[1]);g.fillStyle=kept?'#f5c542':'#555';const h=p*H*.95;g.fillRect(x,(H-h)/2,Math.max(1,W/pk.length),h)});
+ if(segs[sel]){g.strokeStyle='#fff';g.strokeRect(segs[sel][0]/dur*W+.5,.5,(segs[sel][1]-segs[sel][0])/dur*W-1,H-1)}
+ g.fillStyle='#fff';g.fillRect(v.currentTime/dur*W,0,2,H);
+ const kept=segs.reduce((a,s)=>a+s[1]-s[0],0);
+ document.getElementById('info').textContent=`${v.currentTime.toFixed(2)} s | ${segs.length} segments | kept ${kept.toFixed(1)} of ${dur.toFixed(1)} s`}
+function cur(){const t=v.currentTime;const i=segs.findIndex(s=>t>=s[0]&&t<s[1]);if(i>=0)sel=i;return i}
+v.onloadedmetadata=async()=>{dur=v.duration;segs=[[0,dur]];const old=await (await fetch('/api/state/rough-cut')).json();if(old&&old.file==file){segs=old.segments}
+ pk=await (await fetch('/api/peaks?bins=1200&file='+encodeURIComponent(file))).json();draw()};
+v.ontimeupdate=()=>{const i=segs.findIndex(s=>v.currentTime>=s[0]&&v.currentTime<s[1]);if(i<0&&!v.paused){const n=segs.find(s=>s[0]>v.currentTime);if(n)v.currentTime=n[0];else v.pause()}draw()};
+c.onclick=e=>{v.currentTime=(e.offsetX/c.clientWidth)*dur;cur();draw()};
+const act={split(){const t=v.currentTime,i=cur();if(i<0)return;const s=segs[i];if(t-s[0]<.05||s[1]-t<.05)return;snap();segs.splice(i,1,[s[0],t],[t,s[1]]);sel=i+1},
+ trimIn(){const i=cur();if(i<0)return;snap();segs[i][0]=v.currentTime},trimOut(){const i=cur();if(i<0)return;snap();segs[i][1]=v.currentTime},
+ del(){if(segs.length<2)return;cur();snap();segs.splice(sel,1);sel=0},undo(){if(hist.length)segs=JSON.parse(hist.pop())},
+ play(){v.paused?v.play():v.pause()},async ok(){await save({approved:true,at:new Date().toISOString()});document.getElementById('status').textContent='Approved and saved to working/review/rough-cut.json'}};
+for(const k of['split','trimIn','trimOut','del','undo','play','ok'])document.getElementById(k).onclick=()=>{act[k]();draw();if(k!='ok'&&k!='play')save()};
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;const m={s:'split','[':'trimIn',']':'trimOut',x:'del',z:'undo',' ':'play'}[e.key];if(m){e.preventDefault();act[m]();draw();if(m!='play')save()}});
+</script>
