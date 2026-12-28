@@ -1,6 +1,6 @@
 # Edit your first vertical video
 
-Use the [20-second review demo](../README.md#try-the-review-pages) to learn the controls first. Then use this guide with a recording you have permission to edit.
+Open the project in your coding agent using the [Quick start](../README.md#quick-start). Use this guide with a recording you have permission to edit. Try the [20-second review demo](../README.md#try-the-review-pages) to learn the controls.
 
 ## Set up the editing tools
 
@@ -26,6 +26,8 @@ Treat `raw/` as read-only. Write transcripts, cuts, renders, and review state to
 Start an assistant from the project root. Open `claude` for Claude Code, `codex` for Codex, or use another assistant with shell and file access. If it does not read `AGENTS.md`, ask it to read that file first. You can run the same local tools yourself.
 
 Only share transcripts, images, or media with an AI service when you have permission to do so. A local review server does not make the assistant offline.
+
+### Starter prompt
 
 > Read AGENTS.md and this usage guide. My recording is in raw/. Make a 45-second vertical Short with a hook in the first line. Check the audio, then write a word-timed transcript to working/words.json. Keep raw/ untouched. Stop for rough-cut and storyboard approval before rendering any beats.
 
