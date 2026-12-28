@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+  :root { --gold:#F5C04E; --glow:rgba(245,192,78,.75); --orange:#EE8B3A; --ink:#fff; --font:'Montserrat',sans-serif; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#000; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:var(--font); color:var(--ink); }
+  #fill { position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; }
+  #shade { position:absolute; inset:0; background:
+      linear-gradient(180deg, rgba(0,0,0,.95) 0, rgba(0,0,0,.86) 330px, rgba(0,0,0,.25) 640px, rgba(0,0,0,0) 700px),
+      linear-gradient(0deg, rgba(0,0,0,.9) 0, rgba(0,0,0,.55) 420px, rgba(0,0,0,0) 640px); }
+  #bandwrap { position:absolute; left:0; top:656px; width:1080px; height:608px; overflow:hidden; }
+  #band { position:absolute; left:0; top:0; width:1080px; height:608px; object-fit:cover; }
+  .top { position:absolute; left:0; width:1080px; text-align:center; text-transform:uppercase; white-space:nowrap; }
+  #name { top:56px; font-size:27px; font-weight:800; letter-spacing:.42em; padding-left:.42em; color:#d6d6d6; }
+  #kicker { top:104px; font-size:45px; font-weight:900; letter-spacing:.01em; }
+  #kicker b { color:var(--orange); font-weight:900; }
+  #headline { top:176px; font-size:90px; font-weight:900; line-height:1.05; letter-spacing:-.005em; text-shadow:0 4px 18px rgba(0,0,0,.6); }
+  #rule { position:absolute; left:230px; top:299px; width:620px; height:2px; background:linear-gradient(90deg, rgba(245,192,78,.1), rgba(245,192,78,.95) 40%, rgba(245,192,78,.35)); }
+  #dot { position:absolute; left:424px; top:294px; width:12px; height:12px; border-radius:6px; background:var(--gold); box-shadow:0 0 12px var(--glow); }
+  #cap { position:absolute; left:0; top:420px; width:1080px; height:220px; display:flex; align-items:center; justify-content:center; }
+  .w { position:absolute; left:0; width:1080px; text-align:center; text-transform:uppercase; font-weight:900; font-size:150px; line-height:1;
+       letter-spacing:.005em; white-space:nowrap; text-shadow:0 6px 22px rgba(0,0,0,.65); }
+  .w.key { color:var(--gold); text-shadow:0 0 26px var(--glow), 0 0 60px rgba(245,192,78,.45), 0 6px 22px rgba(0,0,0,.6); }
+  #logo { position:absolute; left:305px; top:1640px; width:470px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="beat" data-start="0" data-duration="@@DUR@@" data-width="1080" data-height="1920">
+  <video id="fill" class="clip" data-start="0" data-duration="@@DUR@@" data-track-index="0" src="assets/beats/@@ID@@-fill.mp4" muted playsinline></video>
+  <div id="shade"></div>
+  <div id="bandwrap"><video id="band" class="clip" data-start="0" data-duration="@@DUR@@" data-track-index="1" src="assets/beats/@@ID@@-band.mp4" muted playsinline></video></div>
+  <div id="name" class="top">@@NAME@@</div>
+  <div id="kicker" class="top">@@KICKER@@</div>
+  <div id="headline" class="top">@@HEADLINE@@</div>
+  <div id="rule"></div><div id="dot"></div>
+  <div id="cap">
+@@WORDS@@
+  </div>
+  <img id="logo" src="assets/logo.png" alt="Your logo" />
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+@@TWEENS@@
+  window.__timelines["beat"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

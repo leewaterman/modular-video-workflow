@@ -1,0 +1,23 @@
+# media never enters git
+raw/
+b-roll/
+delivered/
+references/
+working/
+samples/*.mp4
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.png
+*.jpg
+# environments
+.venv/
+node_modules/
+.agents/
+.DS_Store
+raw

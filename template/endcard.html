@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box} html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;background:#000;font-family:'Montserrat',sans-serif;color:#fff;text-align:center}
+#f{position:absolute;left:340px;top:560px;width:400px}
+#sub{position:absolute;left:340px;top:1180px;width:400px;height:104px;border-radius:52px;background:#ff0000;font-size:44px;font-weight:800;letter-spacing:.06em;line-height:104px}
+.h{position:absolute;left:0;width:1080px;font-size:34px;font-weight:700;letter-spacing:.02em;color:#e8e8e8}
+#h1{top:1390px}#h2{top:1448px;color:#F5C04E}
+</style></head><body>
+<div id="root" data-composition-id="end" data-start="0" data-duration="3.003" data-width="1080" data-height="1920">
+ <img id="f" src="assets/mark.png" alt="Your mark"/>
+ <div id="sub">SUBSCRIBE</div>
+ <div id="h1" class="h">@yourhandle &nbsp;·&nbsp; @your.other.handle</div>
+ <div id="h2" class="h">example.com</div>
+</div>
+<script>window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
+tl.fromTo("#f",{opacity:0,scale:.94},{opacity:1,scale:1,duration:.5,ease:"power2.out"},0);
+tl.fromTo("#sub",{opacity:0,y:20},{opacity:1,y:0,duration:.35,ease:"power2.out"},.5);
+tl.fromTo("#h1,#h2",{opacity:0},{opacity:1,duration:.35},.7);
+tl.fromTo("#sub",{scale:1},{scale:.94,duration:.12,yoyo:true,repeat:1},1.6);
+window.__timelines["end"]=tl;tl.seek(0);</script></body></html>
