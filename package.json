@@ -11,6 +11,7 @@
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
+    "gsap": "^3.15.1",
     "hyperframes": "^0.10.36",
     "playwright": "^1.66.0"
   },
