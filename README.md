@@ -16,7 +16,7 @@ This is an editing workflow, not a one-command video generator. The browser revi
    ```
 
 2. Run `claude` for Claude Code, `codex` for Codex, or launch another coding agent with file and shell access.
-3. With your recording in `raw/`, paste the [starter prompt](docs/usage.md#starter-prompt) into your agent.
+3. Put your recording and any transcript in [`raw/`](raw/README.md), then paste the [starter prompt](docs/usage.md#starter-prompt) into your agent.
 
 ## Try the review pages
 
