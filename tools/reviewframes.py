@@ -16,6 +16,9 @@ for b in json.load(open(tp))["beats"]:
     if b.get("title"):
         lines.append("Title card text (white rounded box, black heavy text, centred low over the chest): "
                      + " / ".join(b["title"]["lines"]) + ". It is on screen from the first frame. No word captions in this beat.")
+    if b.get("tag"):
+        lines.append(f"Reference tag '{b['tag']['text']}' in a small white rounded box, centred just above the captions, "
+                     "on screen in every frame of this beat" + (" (it pops in by scale at the start)." if b["tag"].get("in") else "."))
     if b.get("graphic"):
         g = b["graphic"]
         lines.append(f"Full-screen navy graphic: small grey '{g['from']}' at top, gold down arrow, big glowing '{g['to']}' "

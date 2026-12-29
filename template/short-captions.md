@@ -17,6 +17,7 @@ Storyboard stills in the same look: `uv run tools/stills.py working/storyboard.j
 - `shot.crop`: `[x, y, w, h]` in source pixels, 9:16. The speaker fills the frame.
 - `captions`: chunks of 1-2 words, `{"text", "key", "color"}`. `key` is the one word drawn in `cyan` or `red`. `"all": true` colours the whole chunk, for numbers. A chunk under 0.18 s on screen joins the next chunk.
 - `title`: `{"lines": [...]}`. A white rounded box over the chest, on screen from the first frame, with no word captions in that beat.
+- `tag`: `{"text": "Lamentations 3:21-23", "in": true}`. A small white label just above the captions, such as a scripture reference. Put it on every beat it should cover; set `"in": true` only on the first, so it pops in once and holds across the beat joins.
 - `graphic`: `{"kind": "arrow", "from", "to"}`. A full-screen navy card with a small grey "from", a gold arrow, and a glowing "to". Captions keep running over it.
 
 ## Style

@@ -55,7 +55,7 @@ for k, b in enumerate(beats):
         merged.append(dict(c, text=p["text"] + " " + c["text"], t0=p["t0"], key=p.get("key") or c.get("key")))
     caps = merged
     timing.append({"id": b["id"], "start": t0, "frames": f1 - f0, "dur": dur, "words": b["words"],
-                   "crop": b["shot"]["crop"], "captions": caps, "title": b.get("title"), "graphic": b.get("graphic"),
+                   "crop": b["shot"]["crop"], "captions": caps, "title": b.get("title"), "graphic": b.get("graphic"), "tag": b.get("tag"),
                    "screen": b.get("screen", "")})
 assert wi == len(words)
 json.dump({"fps": "30000/1001", "total_frames": edges[-1], "beats": timing}, open(f"{hf}/timing.json", "w"), indent=1)

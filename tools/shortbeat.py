@@ -1,6 +1,6 @@
 """Write one HyperFrames composition per beat for the vertical Short, in the caption style of
 references/caption-style.md: full-frame speaker, 1-2 word pop captions (white heavy caps, black outline, key word in
-colour), an optional opening title card and an optional full-screen arrow graphic.
+colour), an optional opening title card, an optional reference tag and an optional full-screen arrow graphic.
 usage: uv run tools/shortbeat.py working/hf [beat-id ...]      (reads working/hf/timing.json from tools/shortprep.py)"""
 import html, json, os, shutil, sys
 from PIL import ImageFont
@@ -48,6 +48,9 @@ CSS = """
   #title { position:absolute; left:50%; top:1520px; background:#fff; border-radius:22px;
            padding:38px 46px; text-align:center; font-family:'Montserrat'; font-weight:900; font-size:70px; line-height:1.14;
            color:#000; white-space:nowrap; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+  #tag { position:absolute; left:50%; top:1380px; background:#fff; border-radius:18px; padding:16px 30px;
+         font-family:'Montserrat'; font-weight:800; font-size:46px; line-height:1; color:#000; white-space:nowrap;
+         box-shadow:0 8px 24px rgba(0,0,0,.35); }
   #gfx { position:absolute; inset:0; background:radial-gradient(ellipse 620px 420px at 50% 900px, #3b2a0a 0%, #05102a 60%, #040a22 100%); }
   #gfx .from { position:absolute; top:600px; width:1080px; text-align:center; font-family:'Montserrat'; font-weight:700;
                font-size:64px; line-height:1; color:#788cb0; letter-spacing:.02em; margin-top:-32px; }
@@ -74,6 +77,13 @@ for b in T["beats"]:
                    '  tl.fromTo("#gfx .arrow", { scaleY:0 }, { scaleY:1, duration:.3, ease:"power2.out" }, .2);',
                    '  tl.fromTo("#gfx .head", { opacity:0 }, { opacity:1, duration:.1 }, .45);',
                    f'  tl.fromTo("#gfx .to", {{ opacity:0, scale:.7 }}, {{ opacity:1, scale:1, duration:.3, ease:"back.out(2.4)" }}, {hit:.3f});']
+    if b.get("tag"):
+        # a reference tag (e.g. a scripture reference) that runs across consecutive beats: it pops in only on the
+        # beat with "in": true and holds still on the others, so the beat joins do not show
+        t = b["tag"]
+        parts.append(f'  <div id="tag" class="clip" data-start="0" data-duration="{dur:.4f}" data-track-index="2">{html.escape(t["text"])}</div>')
+        tweens.append('  tl.fromTo("#tag", { xPercent:-50, yPercent:-50, scale:' + ('.85' if t.get("in") else '1') +
+                      ' }, { xPercent:-50, yPercent:-50, scale:1, duration:.22, ease:"back.out(2.2)" }, 0);')
     if b.get("title"):
         lines = "<br>".join(html.escape(l) for l in b["title"]["lines"])
         parts.append(f'  <div id="title" class="clip" data-start="0" data-duration="{dur:.4f}" data-track-index="2">{lines}</div>')
