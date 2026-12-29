@@ -91,4 +91,8 @@ http.createServer(async (req, res) => {
     }
     send(res, 404, 'not found', 'text/plain');
   } catch (e) { send(res, 500, JSON.stringify({ error: String(e.message) })); }
+}).on('error', e => {
+  if (e.code !== 'EADDRINUSE') throw e;
+  console.error(`Port ${port} is already in use, maybe by another review server. Stop it or run: npm run review -- --port ${port + 1}`);
+  process.exit(1);
 }).listen(port, '127.0.0.1', () => console.log(`review pages on http://127.0.0.1:${port}`));
