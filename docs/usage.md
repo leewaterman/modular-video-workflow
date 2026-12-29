@@ -29,15 +29,17 @@ Only share transcripts, images, or media with an AI service when you have permis
 
 ### Starter prompt
 
-> Read AGENTS.md and this usage guide. My recording is in raw/. Make a 45-second vertical Short with a hook in the first line. Check the audio, then write a word-timed transcript to working/words.json. Keep raw/ untouched. Stop for rough-cut and storyboard approval before rendering any beats.
+> Read AGENTS.md and this usage guide. My recording is in raw/. Make a 45-second vertical Short with a hook in the first line. Check the audio, then write a word-timed transcript to working/words.json. Keep raw/ untouched. At each approval stop, starting with the rough cut in step 2, run `npm run review` in the background if needed and open the exact review URL in my browser with the current video path and beat map where needed. Tell me what to review and wait for the saved approval JSON before continuing.
 
 ## Work through six steps
 
+The first approval is the rough cut in step 2. For steps 2 through 5, the assistant follows [Open the right review page](#open-the-right-review-page) before continuing.
+
 1. **Check and transcribe.** Use ffprobe to confirm the recording has an audio track. Use faster-whisper with word timestamps and check important names against the supplied transcript or the audio.
-2. **Make a rough cut.** Pick a hook and keep only the passages that support it. Tighten dead air between words to at most 0.30 seconds without clipping speech. Save a playable cut, for example `working/rough.mp4`. Trim or split it in the rough-cut player and apply the approved ranges to the cut list before proceeding.
-3. **Storyboard the approved cut.** Break the cut into beats and choose a speaker shot, cutaway, or graphic for each. Give each review row an `id`, `start`, `end`, and `words`, with times in seconds on the cut timeline. Save the rows to `working/storyboard.json`, then show the stills and get approval.
-4. **Render and review the edit.** Make one HyperFrames composition and one clip per beat. Use a separate reviewer to check the first, middle, and last frames and every caption change for clipping, overlaps, spacing, and wrong words. Join the approved beats into `working/edit.mp4` and create a beat map for that exact video, such as `working/edit-beats.json`. Apply timecoded notes and re-render only affected beats.
-5. **Mix and review sound.** Add only music and effects you have permission to use. Listen to every effect before placing it. Keep effects 18 to 26 LU below the voice, use at most about eight per 30 seconds, and never cover a word. Review `working/mixed.mp4` in the beat player and keep the edit’s beat map if picture timing did not change.
+2. **Make a rough cut.** Pick a hook and keep only the passages that support it. Tighten dead air between words to at most 0.30 seconds without clipping speech. Save a playable cut, for example `working/rough.mp4`. Open the rough-cut player and ask the editor to trim or split as needed, then select **Approve**. Apply the approved ranges to the cut list.
+3. **Storyboard the approved cut.** Break the cut into beats and choose a speaker shot, cutaway, or graphic for each. Give each review row an `id`, `start`, `end`, and `words`, with times in seconds on the cut timeline. Save the rows to `working/storyboard.json`, open the storyboard, and ask the editor to check the stills, timing, and words before selecting **Approve**.
+4. **Render and review the edit.** Make one HyperFrames composition and one clip per beat. Use a separate reviewer to check the first, middle, and last frames and every caption change for clipping, overlaps, spacing, and wrong words. Join the checked beats into `working/edit.mp4` and create a beat map for that exact video, such as `working/edit-beats.json`. Open the beat player for the edit and ask the editor to check the picture, leave timecoded notes as needed, then select **Approve** when ready. Apply notes and re-render only affected beats.
+5. **Mix and review sound.** Add only music and effects you have permission to use. Listen to every effect before placing it. Keep effects 18 to 26 LU below the voice, use at most about eight per 30 seconds, and never cover a word. Open `working/mixed.mp4` in the beat player, reusing the edit’s beat map if picture timing did not change. Ask the editor to listen, leave timecoded notes as needed, then select **Approve** when ready.
 6. **Export the approved cut.** Deliver a 1080 × 1920 H.264 MP4 with AAC audio in `delivered/`. Aim for -14 LUFS integrated and check the final duration, codecs, loudness, and true peak with ffprobe and ffmpeg. Play the exported file before sharing it.
 
 ## Adapt the example scripts
@@ -50,15 +52,15 @@ Edit the topic words in `tools/beats.py` and the caption highlights in `tools/hf
 
 ## Open the right review page
 
-Run `npm run review` and use these addresses on that machine. Use project-relative paths in the query parameters. Replace the example paths with the outputs you actually made.
+At each approval stop, the assistant runs `npm run review` from the project root in the background unless the review server for this checkout is already running. Once it responds, the assistant opens the full URL for that stop in the editor’s browser with `open "$url"` on macOS or `xdg-open "$url"` where available. It uses the actual project-relative paths in the query, URL-encoded as needed. If the browser cannot open, the assistant gives the editor the full URL.
 
-| Review | Local path | Saved state |
+| Review | Local URL | Saved state |
 | --- | --- | --- |
-| Rough cut | `/page/rough-cut.html?video=working/rough.mp4` | `working/review/rough-cut.json` |
-| Storyboard | `/page/storyboard.html?video=working/rough.mp4&beats=working/storyboard.json` | `working/review/storyboard.json` |
-| Edit | `/page/beats.html?video=working/edit.mp4&beats=working/edit-beats.json` | `working/review/beats.json` |
-| Sound | `/page/beats.html?video=working/mixed.mp4&beats=working/edit-beats.json` | `working/review/beats.json` |
+| Rough cut | `http://127.0.0.1:4173/page/rough-cut.html?video=working/rough.mp4` | `working/review/rough-cut.json` |
+| Storyboard | `http://127.0.0.1:4173/page/storyboard.html?video=working/rough.mp4&beats=working/storyboard.json` | `working/review/storyboard.json` |
+| Edit | `http://127.0.0.1:4173/page/beats.html?video=working/edit.mp4&beats=working/edit-beats.json` | `working/review/beats.json` |
+| Sound | `http://127.0.0.1:4173/page/beats.html?video=working/mixed.mp4&beats=working/edit-beats.json` | `working/review/beats.json` |
 
-The pages save decisions and notes; they do not change video files. Have your assistant read and apply the saved JSON after each approval. Edit and sound share one notes file, so keep the edit notes before saving sound notes if you need both.
+The assistant tells the editor what to review, then waits for a fresh `approved: true` in the saved JSON for that round before applying the decision and continuing. Saving notes is not approval. The pages do not change video files. Edit and sound share one notes file, so the edit approval does not approve the sound mix. Keep the edit notes before saving sound notes if you need both.
 
 If the sample will not play, generate `samples/sample.mp4` first. If your own video plays but its beat timeline is empty, check the beat map path and confirm every row has numeric `start` and `end` times. Use the server only on loopback with project files you trust; it is not a hosted review service.
