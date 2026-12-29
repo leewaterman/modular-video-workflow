@@ -1,5 +1,6 @@
 # media never enters git
-raw/
+/raw/*
+!/raw/README.md
 b-roll/
 delivered/
 references/
@@ -20,4 +21,3 @@ samples/*.mp4
 node_modules/
 .agents/
 .DS_Store
-raw

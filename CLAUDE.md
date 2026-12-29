@@ -10,7 +10,7 @@ Turn long recordings into short vertical videos with Claude Code, FFmpeg, and Hy
 2. Every beat renders as its own clip (`working/beats/<id>.mp4`). Never render the whole video in one pass until the final step.
 3. After each beat renders, spawn a fresh subagent that looks at frames of that clip (first, middle, last, and every caption change) and reports overlaps, clipping, wrong words and spacing faults. Fix what it finds, re-render, check again.
 4. Sound effects come only from a set you have listened to (`uv run earshot describe`, `earshot sheet`, `earshot critique`). At most about 8 effects per 30 s. Voice always wins: effects sit 18-26 LU under the voice and never cover a word.
-5. Media (`raw/`, `b-roll/`, `delivered/`, `references/`, `working/`) never enters git.
+5. Media and transcripts (`raw/`, `b-roll/`, `delivered/`, `references/`, `working/`) never enter git.
 6. Keep project settings in this folder. Do not change global Claude Code or system settings.
 7. Dead air between words is capped at 0.30 s.
 
@@ -41,7 +41,7 @@ Review: open the beat player for the edit. Ask the editor to check the picture, 
 When approved, save the look as a HyperFrames template for later videos.
 
 ### 5. Sound (review stop 4)
-Prompt: "Add any music or sound effects the editor has permission to use. Listen to every effect first, keep to rule 4, and mix to working/mixed.mp4."
+Prompt: "Follow the media sources in AGENTS.md to choose music and generate sound effects. Listen to every effect first, keep to rule 4, and mix to working/mixed.mp4."
 Review: open the beat player for the mix. Ask the editor to listen, leave timecoded notes as needed, then select **Approve** when ready.
 
 ### 6. Final render

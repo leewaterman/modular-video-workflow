@@ -19,7 +19,7 @@ The review demo does not need Python, npm packages, or an editing assistant. Get
 
 ## Bring your own recording
 
-Put the recording and any existing transcript in `raw/`. Put style references and licensed graphics in `references/`, and optional cutaways in `b-roll/`.
+Put the recording and any existing transcript in the included [`raw/` folder](../raw/README.md). Git ignores everything placed there except its README. Put style references and licensed graphics in `references/`, and optional cutaways in `b-roll/`.
 
 Treat `raw/` as read-only. Write transcripts, cuts, renders, and review state to `working/`. Put the final export in `delivered/`. Keep private media and credentials out of Git.
 
@@ -39,7 +39,7 @@ The first approval is the rough cut in step 2. For steps 2 through 5, the assist
 2. **Make a rough cut.** Pick a hook and keep only the passages that support it. Tighten dead air between words to at most 0.30 seconds without clipping speech. Save a playable cut, for example `working/rough.mp4`. Open the rough-cut player and ask the editor to trim or split as needed, then select **Approve**. Apply the approved ranges to the cut list.
 3. **Storyboard the approved cut.** Break the cut into beats and choose a speaker shot, cutaway, or graphic for each. Give each review row an `id`, `start`, `end`, and `words`, with times in seconds on the cut timeline. Save the rows to `working/storyboard.json`, open the storyboard, and ask the editor to check the stills, timing, and words before selecting **Approve**.
 4. **Render and review the edit.** Make one HyperFrames composition and one clip per beat. Use a separate reviewer to check the first, middle, and last frames and every caption change for clipping, overlaps, spacing, and wrong words. Join the checked beats into `working/edit.mp4` and create a beat map for that exact video, such as `working/edit-beats.json`. Open the beat player for the edit and ask the editor to check the picture, leave timecoded notes as needed, then select **Approve** when ready. Apply notes and re-render only affected beats.
-5. **Mix and review sound.** Add only music and effects you have permission to use. Listen to every effect before placing it. Keep effects 18 to 26 LU below the voice, use at most about eight per 30 seconds, and never cover a word. Open `working/mixed.mp4` in the beat player, reusing the edit’s beat map if picture timing did not change. Ask the editor to listen, leave timecoded notes as needed, then select **Approve** when ready.
+5. **Mix and review sound.** Choose a music bed and generate effects using the [media sourcing rules](../AGENTS.md#media-sources). Listen to every effect before placing it. Keep effects 18 to 26 LU below the voice, use at most about eight per 30 seconds, and never cover a word. Open `working/mixed.mp4` in the beat player, reusing the edit’s beat map if picture timing did not change. Ask the editor to listen, leave timecoded notes as needed, then select **Approve** when ready.
 6. **Export the approved cut.** Deliver a 1080 × 1920 H.264 MP4 with AAC audio in `delivered/`. Aim for -14 LUFS integrated and check the final duration, codecs, loudness, and true peak with ffprobe and ffmpeg. Play the exported file before sharing it.
 
 ## Adapt the example scripts
@@ -48,7 +48,9 @@ The rough-cut, tracking, layer prep, and assembly scripts read `raw/source.mp4` 
 
 The cut-list script uses the supplied piece order for `main`. Pass a piece ID after the output directory to make an additional `open-<piece-id>` version with that piece first. The assembly script uses all versions in the cut list unless you name specific versions.
 
-Edit the topic words in `tools/beats.py` and the caption highlights in `tools/hfbeat.py` to suit your transcript. The clip names in `tools/stock.json` are placeholders. Supply the corresponding files under `working/stock/clips/`, for example `compass-map.mp4`, using footage you have permission to use. Replace the example voice loudness in `tools/mix.py` with a measurement from your edit.
+Edit the topic words in `tools/beats.py` and the caption highlights in `tools/hfbeat.py` to suit your transcript. Replace the placeholder clip IDs in `tools/stock.json` and prepare the corresponding MP4s using the [media sourcing rules](../AGENTS.md#media-sources).
+
+Pass the chosen music file to `tools/mix.py`. The example script does not read a Short's `mix.json`; adapt its example effect placements to match that plan. Replace the example voice loudness with a measurement from your edit.
 
 ## Open the right review page
 
